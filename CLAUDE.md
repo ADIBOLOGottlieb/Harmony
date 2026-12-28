@@ -6,10 +6,10 @@ Plateforme de **conciergerie immobilière** type Airbnb pour Lomé et l'Afrique 
 - `/harmony-api` : Laravel 13 (PHP 8.4, fixé via `config.platform` de Composer), PostgreSQL 17, Sanctum, queues + scheduler, admin Filament. Laravel 11 est en fin de vie et bloqué par Composer pour failles connues : ne pas y revenir.
 - `/harmony-app` : Flutter 3 / Dart 3.
 - Hébergement (plans gratuits pour l'instant) :
-  - **Base : Supabase**, région Central EU (Frankfurt), via le **Session pooler** (IPv4, port 5432 ; jamais le port 6543 du mode transaction, incompatible avec les requêtes préparées de PDO). Data API Supabase désactivée : tout passe par l'API Laravel.
+  - **Base : Neon PostgreSQL 17**, région AWS Frankfurt (`eu-central-1`), via l'endpoint pooler `-pooler` en TLS/port 5432. L'API Laravel est le seul accès à la base ; ne pas connecter l'app Flutter directement.
   - **API : Render**, région Frankfurt, conteneur `harmony-api/Dockerfile`, blueprint `render.yaml`. URL : https://harmony-api-sfap.onrender.com (sonde : `/api/v1/health`).
-  - **Keepalive** : `.github/workflows/keepalive.yml` appelle la sonde chaque jour (pause Supabase après 7 jours). À retirer lors du passage aux plans payants.
-  - **La configuration de Supabase, Render et des variables GitHub est faite par l'administrateur** : on prépare le dépôt et `docs/deploiement-render.md`, on ne touche pas aux tableaux de bord.
+  - **Keepalive** : `.github/workflows/keepalive.yml` vérifie chaque jour la santé de l'API et de la base ; Neon peut suspendre son compute inactif, le ping quotidien ne l'empêche pas de passer à l'échelle zéro.
+  - **La configuration de Neon, Render et des variables GitHub est faite par l'administrateur** : on prépare le dépôt et `docs/deploiement-render.md`, on ne touche pas aux tableaux de bord.
 - Dépôt : https://github.com/ADIBOLOGottlieb/Harmony (monorepo, branche `main`). CI dans `.github/workflows/ci.yml` ; APK de test publié à chaque push sur `harmony-app/` (`android-apk.yml`, onglet Releases).
 - Français par défaut ; anglais disponible. Dans l'app, chaque texte passe par `t('texte français')` (`lib/core/i18n/`, dictionnaire `en.dart`, test de couverture) ; côté API, `__()` et `lang/en.json` selon l'en-tête `Accept-Language`. Devise d'affichage au choix (FCFA, EUR à parité fixe, USD indicatif) via `price()` ; les paiements restent en FCFA. Devise FCFA en entiers (jamais de décimales ni de float). Fuseau `Africa/Lome` (UTC+0) ; stocker en UTC, afficher en heure locale.
 
@@ -31,7 +31,7 @@ Plateforme de **conciergerie immobilière** type Airbnb pour Lomé et l'Afrique 
   - tout passe par `BookingService` (création, prolongation) ;
   - transaction + `lockForUpdate` sur l'appartement ;
   - chevauchement testé sur `[start_at, end_at)` pour les statuts actifs (`pending`, `confirmed`) ;
-  - **double sécurité en base** : extension `btree_gist` + contrainte `EXCLUDE USING gist (apartment_id WITH =, tstzrange(start_at, end_at, '[)') WITH &&) WHERE (statut actif)`. Violation (SQLSTATE `23P01`) → erreur métier « dates indisponibles » (HTTP 409). Migration : `CREATE EXTENSION IF NOT EXISTS btree_gist` (déjà activée par l'admin sur Supabase, nécessaire en CI) ;
+  - **double sécurité en base** : extension `btree_gist` + contrainte `EXCLUDE USING gist (apartment_id WITH =, tstzrange(start_at, end_at, '[)') WITH &&) WHERE (statut actif)`. Violation (SQLSTATE `23P01`) → erreur métier « dates indisponibles » (HTTP 409). La migration installe `btree_gist` ; l'extension est disponible sur Neon PostgreSQL 17 et nécessaire en CI ;
   - colonnes horaires en `timestamptz` ; tests de concurrence obligatoires.
 - **Prix** : calculé côté serveur (`PricingService`, prix saisonniers). Total, frais, caution et acompte figés sur la réservation à sa création.
 - **Paiement** : interface `PaymentGateway`, une implémentation par moyen :

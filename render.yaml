@@ -1,4 +1,4 @@
-# Blueprint Render : API Laravel (Docker), base PostgreSQL hébergée chez Supabase.
+# Blueprint Render : API Laravel (Docker), base PostgreSQL hébergée chez Neon.
 # Mode d'emploi : docs/deploiement-render.md
 # Aucun secret ici : les valeurs marquées `sync: false` sont saisies dans Render.
 
@@ -6,7 +6,7 @@ services:
   - type: web
     name: harmony-api
     runtime: docker
-    region: frankfurt # même région que le projet Supabase (eu-central-1), la plus proche de Lomé
+    region: frankfurt # même région que Neon (eu-central-1), la plus proche de Lomé
     plan: free # mise en veille après inactivité : plan payant conseillé en production
     dockerfilePath: ./harmony-api/Dockerfile
     dockerContext: ./harmony-api
@@ -34,20 +34,20 @@ services:
       - key: LOG_LEVEL
         value: info
 
-      # Base Supabase via le pooler de sessions (IPv4, compatible avec Render gratuit).
-      # Valeurs à copier depuis Supabase : Connect → Session pooler.
+      # Base Neon via son pooler PgBouncer. L'hôte doit se terminer par -pooler.
+      # Copier les paramètres depuis Neon : Connect → Connection pooling activé.
       - key: DB_CONNECTION
         value: pgsql
       - key: DB_HOST
-        sync: false # ex. aws-0-eu-central-1.pooler.supabase.com
+        sync: false # endpoint Neon avec suffixe -pooler
       - key: DB_PORT
-        value: "5432" # port du mode session (le port 6543 du mode transaction casse les requêtes préparées)
+        value: "5432"
       - key: DB_DATABASE
-        value: postgres
+        value: harmony
       - key: DB_USERNAME
-        sync: false # ex. postgres.<référence-du-projet>
+        sync: false # rôle Neon
       - key: DB_PASSWORD
-        sync: false # mot de passe de la base Supabase
+        sync: false # secret de base Neon, jamais dans le dépôt
       - key: DB_SSLMODE
         value: require
 
