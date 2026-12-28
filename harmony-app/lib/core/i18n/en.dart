@@ -19,6 +19,9 @@ const Map<String, String> enStrings = {
   'Ajouter un voyageur': 'Add a guest',
   'Ajouter {title} aux favoris': 'Add {title} to favourites',
   'Annulation': 'Cancellation',
+  'Appartement {current} sur {total}': 'Apartment {current} of {total}',
+  'Appartement précédent': 'Previous apartment',
+  'Appartement suivant': 'Next apartment',
   'Annulation gratuite jusqu’à 5 jours avant l’arrivée : l’acompte vous est alors remboursé. Au-delà, l’acompte reste acquis.':
       'Free cancellation up to 5 days before arrival: your deposit is refunded. After that, the deposit is non-refundable.',
   'Annuler cette demande ?': 'Cancel this request?',

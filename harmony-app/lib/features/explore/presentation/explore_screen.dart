@@ -10,8 +10,8 @@ import '../../../core/widgets/empty_state.dart';
 import '../../catalog/application/search_criteria.dart';
 import '../../catalog/data/catalog_repository.dart';
 import '../../catalog/domain/apartment.dart';
+import '../../catalog/presentation/apartment_swipe_deck.dart';
 import '../../catalog/presentation/filters_sheet.dart';
-import '../../catalog/presentation/property_card.dart';
 import '../../catalog/presentation/search_sheets.dart';
 
 /// Explorer : critères en puces modifiables, filtre par type, résultats.
@@ -111,13 +111,11 @@ class ExploreScreen extends ConsumerWidget {
                     actionLabel: t('Réinitialiser les filtres'),
                     onAction: notifier.reset,
                   )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(HSpace.gutter, HSpace.md, HSpace.gutter, HSpace.xl),
-                    itemCount: results.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: HSpace.lg),
-                    itemBuilder: (context, i) => PropertyCard(
-                      apartment: results[i],
-                      onTap: () => context.push('/bien/${results[i].id}'),
+                : Padding(
+                    padding: const EdgeInsets.only(top: HSpace.md, bottom: HSpace.xs),
+                    child: ApartmentSwipeDeck(
+                      apartments: results,
+                      onTap: (apartment) => context.push('/bien/${apartment.id}'),
                     ),
                   ),
           ),

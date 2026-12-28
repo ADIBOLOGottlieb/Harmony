@@ -130,6 +130,20 @@ void main() {
       expect(find.text('Par zone'), findsOneWidget);
     });
 
+    testWidgets('les appartements à la une se parcourent par swipe dans les deux sens', (tester) async {
+      await _launch(tester);
+      final deck = find.byKey(const ValueKey('apartment-swipe-deck'));
+      expect(find.text('1 / 3'), findsOneWidget);
+
+      await tester.drag(deck, const Offset(-240, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('2 / 3'), findsOneWidget);
+
+      await tester.drag(deck, const Offset(240, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('1 / 3'), findsOneWidget);
+    });
+
     testWidgets('rechercher par zone filtre l’écran Explorer', (tester) async {
       final semantics = tester.ensureSemantics();
       await _launch(tester);

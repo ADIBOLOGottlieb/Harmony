@@ -13,6 +13,7 @@ import '../../../core/widgets/harmony_logo.dart';
 import '../../../core/widgets/section_header.dart';
 import '../../catalog/application/search_criteria.dart';
 import '../../catalog/data/catalog_repository.dart';
+import '../../catalog/presentation/apartment_swipe_deck.dart';
 import '../../catalog/presentation/property_card.dart';
 import '../../gallery/presentation/gallery_teaser.dart';
 import 'search_panel.dart';
@@ -128,17 +129,8 @@ class HomeScreen extends ConsumerWidget {
             ),
             SliverToBoxAdapter(
               child: SizedBox(
-                height: 372,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.fromLTRB(HSpace.gutter, HSpace.md, HSpace.gutter, HSpace.xs),
-                  itemCount: featured.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: HSpace.md),
-                  itemBuilder: (context, i) => SizedBox(
-                    width: HSize.featuredCardWidth,
-                    child: PropertyCard(apartment: featured[i], onTap: () => openApartment(featured[i].id)),
-                  ),
-                ),
+                height: 472,
+                child: ApartmentSwipeDeck(apartments: featured, onTap: (apartment) => openApartment(apartment.id)),
               ),
             ),
             const SliverToBoxAdapter(child: SizedBox(height: HSpace.lg)),
